@@ -1,0 +1,18 @@
+env:
+  seed: 1
+  scene_id: 0
+  num_envs: 1
+  num_threads: 1
+  render: false
+  auto_reset: false
+
+camera:
+  enabled: false
+  width: 720
+  height: 480
+  fov: 70.0
+  position: [0.0, 0.0, 0.0]
+  rotation: [0.0, 0.0, 0.0]
+  depth: false
+  segmentation: false
+  optical_flow: false

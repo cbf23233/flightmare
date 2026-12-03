@@ -33,6 +33,7 @@ template<typename EnvBase>
 void VecEnv<EnvBase>::init(void) {
   //
   unity_render_ = cfg_["env"]["render"].as<bool>();
+  auto_reset_ = cfg_["env"]["auto_reset"].as<bool>(true);
   seed_ = cfg_["env"]["seed"].as<int>();
   num_envs_ = cfg_["env"]["num_envs"].as<int>();
   scene_id_ = cfg_["env"]["scene_id"].as<SceneID>();
@@ -212,7 +213,9 @@ void VecEnv<EnvBase>::perAgentStep(int agent_id, Ref<MatrixRowMajor<>> act,
       envs_[agent_id]->extra_info_[extra_info_names_[j]];
 
   if (done[agent_id]) {
-    envs_[agent_id]->reset(obs.row(agent_id));
+    if (auto_reset_) {
+      envs_[agent_id]->reset(obs.row(agent_id));
+    }
     reward(agent_id) += terminal_reward;
   }
 }

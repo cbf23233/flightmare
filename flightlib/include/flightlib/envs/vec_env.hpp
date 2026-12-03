@@ -97,6 +97,9 @@ class VecEnv {
   SceneID scene_id_{UnityScene::WAREHOUSE};
   bool unity_ready_{false};
   bool unity_render_{false};
+
+  // Whether to automatically reset an environment after termination.
+  bool auto_reset_{true};
   RenderMessage_t unity_output_;
   uint16_t receive_id_{0};
 

@@ -151,3 +151,63 @@ TEST(VecEnv, StepEnv) {
   extra_info.resize(num_envs, extra_info_names.size() + 1);
   EXPECT_FALSE(vec_env.step(act, obs, reward, done, extra_info));
 }
+
+
+namespace {
+
+void runAutoResetTest(bool auto_reset) {
+  const YAML::Node cfg = YAML::Load(
+      std::string(R"(
+env:
+  seed: 1
+  scene_id: 0
+  num_envs: 1
+  num_threads: 1
+  render: false
+  auto_reset: )") +
+      (auto_reset ? "true" : "false") + "\n");
+
+  VecEnv<QuadrotorEnv> env(cfg);
+
+  MatrixRowMajor<> state(1, 13);
+  MatrixRowMajor<> obs(1, env.getObsDim());
+  MatrixRowMajor<> act(1, env.getActDim());
+  MatrixRowMajor<> extra_info(1, env.getExtraInfoDim());
+
+  Vector<> reward(1);
+  BoolVector<> done(1);
+
+  state.setZero();
+  state(0, 2) = 0.01f;
+  state(0, 3) = 1.0f;
+
+  ASSERT_TRUE(env.resetState(state, obs));
+
+  act.setZero();
+
+  ASSERT_TRUE(env.step(act, obs, reward, done, extra_info));
+
+  EXPECT_TRUE(done(0));
+
+  if (auto_reset) {
+    EXPECT_GT(obs(0, 2), 3.0f);
+    EXPECT_LT(obs(0, 2), 7.0f);
+  } else {
+    EXPECT_LE(obs(0, 2), 0.02f);
+  }
+
+  EXPECT_TRUE(env.reset(obs));
+  EXPECT_TRUE(obs.allFinite());
+  EXPECT_GT(obs(0, 2), 3.0f);
+  EXPECT_LT(obs(0, 2), 7.0f);
+}
+
+}  // namespace
+
+TEST(VecEnv, AutoResetEnabled) {
+  runAutoResetTest(true);
+}
+
+TEST(VecEnv, AutoResetDisabled) {
+  runAutoResetTest(false);
+}

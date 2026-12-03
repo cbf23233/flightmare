@@ -4,6 +4,7 @@ env:
   num_envs: 100
   num_threads: 10 
   render: no
+  auto_reset: true
 
 # Onboard RGB camera
 camera:

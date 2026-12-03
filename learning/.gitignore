@@ -17,3 +17,6 @@ __pycache__/
 /27_28_visual_results/
 
 /31_visual_results/
+
+# PPO training outputs
+/runs/
