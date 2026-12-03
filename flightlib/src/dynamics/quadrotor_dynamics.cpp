@@ -172,6 +172,12 @@ bool QuadrotorDynamics::updateParams(const YAML::Node& params) {
     thrust_map =
       params["quadrotor_dynamics"]["thrust_map"].as<std::vector<Scalar>>();
     thrust_map_ = Map<Vector<3>>(thrust_map.data());
+
+    // Update maximum thrust according to motor speed limit.
+    thrust_max_ =
+      motor_omega_max_ * motor_omega_max_ * thrust_map_(0) +
+      motor_omega_max_ * thrust_map_(1) + thrust_map_(2);
+
     kappa_ = params["quadrotor_dynamics"]["kappa"].as<Scalar>();
     std::vector<Scalar> omega_max;
     omega_max =

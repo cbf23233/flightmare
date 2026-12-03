@@ -9,7 +9,7 @@ from learning.gymnasium_env import FlightmareEnv
 ROOT = Path(__file__).resolve().parent.parent
 
 MODEL_PATH = (
-    ROOT / "learning/runs/ppo_baseline_20261203_204128"
+    ROOT / "learning/runs/ppo_hover_v2_20261203_214753"
     / "best_model/best_model.zip"
 )
 

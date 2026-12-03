@@ -76,7 +76,7 @@ def main():
 
     # Create an independent directory for this experiment.
     run_name = datetime.now().strftime(
-        "ppo_baseline_%Y%m%d_%H%M%S"
+        "ppo_hover_v2_%Y%m%d_%H%M%S"
     )
 
     run_dir = RUNS_DIR / run_name
