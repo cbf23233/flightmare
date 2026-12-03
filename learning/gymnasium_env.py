@@ -160,6 +160,9 @@ class FlightmareEnv(gym.Env):
 
         return state
 
+    def _policy_observation(self):
+        return self._obs[0].copy()
+
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
 
@@ -182,7 +185,7 @@ class FlightmareEnv(gym.Env):
         if not self.env.resetState(self._state, self._obs):
             raise RuntimeError("Flightmare resetState failed.")
 
-        return self._obs[0].copy(), {}
+        return self._policy_observation(), {}
 
     def step(self, action):
         if self._closed:
@@ -213,7 +216,7 @@ class FlightmareEnv(gym.Env):
             raise RuntimeError("Flightmare step failed.")
 
         return (
-            self._obs[0].copy(),
+            self._policy_observation(),
             float(self._reward[0]),
             bool(self._done[0]),
             False,
@@ -224,3 +227,12 @@ class FlightmareEnv(gym.Env):
         if not self._closed:
             self.env.close()
             self._closed = True
+
+
+class HoverErrorEnv(FlightmareEnv):
+    """Hover policy observation with altitude relative to the 5 m target."""
+
+    def _policy_observation(self):
+        obs = super()._policy_observation()
+        obs[2] -= 5.0
+        return obs

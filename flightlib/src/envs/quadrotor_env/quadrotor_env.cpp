@@ -173,6 +173,17 @@ Scalar QuadrotorEnv::step(const Ref<Vector<>> act, Ref<Vector<>> obs) {
   Scalar total_reward =
     pos_reward + ori_reward + lin_vel_reward + ang_vel_reward + act_reward;
 
+  // Additional vertical tracking penalties for hover.
+  constexpr Scalar extra_height_penalty = 0.018f;
+  constexpr Scalar extra_vertical_speed_penalty = 0.0038f;
+  const Scalar height_error =
+    quad_state_.p.z() - goal_state_(quadenv::kPos + 2);
+  const Scalar vertical_speed_error =
+    quad_state_.v.z() - goal_state_(quadenv::kLinVel + 2);
+  total_reward -= extra_height_penalty * height_error * height_error;
+  total_reward -= extra_vertical_speed_penalty * vertical_speed_error *
+                  vertical_speed_error;
+
   // survival reward
   total_reward += 0.1;
 
